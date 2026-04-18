@@ -1,0 +1,36 @@
+services:
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx-api-mijurnal
+    restart: unless-stopped
+    ports:
+      - "8012:80"
+    volumes:
+      - ./nginx-api-mijurnal:/etc/nginx/conf.d
+      - /www/wwwroot/apidev-mijurnal.hummatech.com/storage:/var/www/html/storage
+      - /www/wwwroot/apidev-mijurnal.hummatech.com/public:/var/www/html/public
+    # networks:
+    #   - api-mijurnal
+    depends_on:
+      - api-mijurnal
+    network_mode: "host"
+
+  api-mijurnal:
+    image: registry.hummatech.com/products/mijurnal/api-mijurnal:latest
+    container_name: api-mijurnal
+    restart: unless-stopped
+    env_file:
+        - .env
+    volumes:
+        - /www/wwwroot/apidev-mijurnal.hummatech.com/storage:/var/www/html/storage
+        - /www/wwwroot/apidev-mijurnal.hummatech.com/public:/var/www/html/public
+    # networks:
+    #     - api-mijurnal
+    network_mode: "host"
+
+# networks:
+#   api-mijurnal:
+#     external: true
+#     name: core
+volumes:
+  db_data:
